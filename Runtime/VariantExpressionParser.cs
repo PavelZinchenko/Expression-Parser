@@ -1,11 +1,17 @@
 using System;
-using UnityEngine;
 
 namespace CodeWriter.ExpressionParser
 {
     public class VariantExpressionParser : ExpressionParser<Variant>
     {
         public static readonly ExpressionParser<Variant> Instance = new VariantExpressionParser();
+
+        private readonly IRandomSource _random;
+
+        public VariantExpressionParser(IRandomSource random = null)
+        {
+            _random = random ?? SystemRandomSource.Shared;
+        }
 
         protected override Variant False { get; } = Variant.False;
         protected override Variant True { get; } = Variant.True;
@@ -35,8 +41,8 @@ namespace CodeWriter.ExpressionParser
         protected override Variant Tan(Variant v) => Variant.Tan(v);
         protected override Variant Atan(Variant v) => Variant.Atan(v);
         protected override Variant Atan2(Variant x, Variant y) => Variant.Atan2(x, y);
-        protected override Variant Rad2Deg(Variant v) => v.AsSingle * Mathf.Rad2Deg;
-        protected override Variant Deg2Rad(Variant v) => v.AsSingle * Mathf.Deg2Rad;
+        protected override Variant Rad2Deg(Variant v) => v.AsSingle * MathCompat.Rad2Deg;
+        protected override Variant Deg2Rad(Variant v) => v.AsSingle * MathCompat.Deg2Rad;
 
         protected override Variant Abs(Variant v) => Variant.Abs(v);
 
@@ -44,12 +50,12 @@ namespace CodeWriter.ExpressionParser
 
         protected override Variant Random(Variant minInclusive, Variant maxExclusive)
         {
-            return UnityEngine.Random.Range(minInclusive.AsSingle, maxExclusive.AsSingle);
+            return _random.Range(minInclusive.AsSingle, maxExclusive.AsSingle);
         }
 
         protected override Variant RandomInt(Variant minInclusive, Variant maxExclusive)
         {
-            return UnityEngine.Random.Range(minInclusive.AsInt, maxExclusive.AsInt);
+            return _random.Range(minInclusive.AsInt, maxExclusive.AsInt);
         }
 
         protected override Variant Log(Variant v, Variant newBase) => Variant.Log(v, newBase);

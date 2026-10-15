@@ -1,3 +1,4 @@
 ﻿{
-	"name": "CodeWriter.ExpressionParser"
+	"name": "CodeWriter.ExpressionParser",
+	"noEngineReferences": true
 }

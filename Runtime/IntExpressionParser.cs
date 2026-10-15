@@ -7,6 +7,13 @@ namespace CodeWriter.ExpressionParser
     {
         public static readonly ExpressionParser<int> Instance = new IntExpressionParser();
 
+        private readonly IRandomSource _random;
+
+        public IntExpressionParser(IRandomSource random = null)
+        {
+            _random = random ?? SystemRandomSource.Shared;
+        }
+
         protected override int False { get; } = 0;
         protected override int True { get; } = 1;
 
@@ -49,7 +56,7 @@ namespace CodeWriter.ExpressionParser
 
         protected override int Random(int minInclusive, int maxExclusive)
         {
-            return UnityEngine.Random.Range(minInclusive, maxExclusive);
+            return _random.Range(minInclusive, maxExclusive);
         }
 
         protected override int RandomInt(int minInclusive, int maxExclusive) => Random(minInclusive, maxExclusive);

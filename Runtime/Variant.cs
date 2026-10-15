@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using UnityEngine;
 
 namespace CodeWriter.ExpressionParser
 {
@@ -114,7 +113,7 @@ namespace CodeWriter.ExpressionParser
         public static bool operator ==(Variant first, Variant second)
         {
             if (first._type == ValueType.TypeSingle || second._type == ValueType.TypeSingle)
-                return Mathf.Approximately(first.AsSingle, second.AsSingle);
+                return MathCompat.Approximately(first.AsSingle, second.AsSingle);
             else if (first._type == second._type)
                 return first._intValue == second._intValue;
             else
@@ -161,24 +160,24 @@ namespace CodeWriter.ExpressionParser
         public static Variant Round(Variant value)
         {
             if (value._type == ValueType.TypeInt) return value;
-            return Mathf.RoundToInt(value.AsSingle);
+            return (int)Math.Round(value.AsSingle);
         }
 
         public static Variant Ceil(Variant value)
         {
             if (value._type == ValueType.TypeInt) return value;
-            return Mathf.CeilToInt(value.AsSingle);
+            return (int)Math.Ceiling(value.AsSingle);
         }
 
         public static Variant Floor(Variant value)
         {
             if (value._type == ValueType.TypeInt) return value;
-            return Mathf.FloorToInt(value.AsSingle);
+            return (int)Math.Floor(value.AsSingle);
         }
         
         public static Variant Pow(Variant a, Variant b)
         {
-            var pow = Mathf.Pow(a.AsSingle, b.AsSingle);
+            var pow = (float)Math.Pow(a.AsSingle, b.AsSingle);
             // Return fraction if either base or power is fractional, or the result is outside of float precision
             // (see https://stackoverflow.com/a/3793950)
             if (a._type == ValueType.TypeSingle || b._type == ValueType.TypeSingle || pow < -16777217 || pow > 16777217)
@@ -189,30 +188,30 @@ namespace CodeWriter.ExpressionParser
         public static Variant Log10(Variant value)
         {
             // Logarithm results are almost always decimal, so just convert everything to float
-            return Mathf.Log10(value.AsSingle);
+            return (float)Math.Log10(value.AsSingle);
         }
         
         public static Variant Log(Variant value, Variant newBase)
         {
             // Logarithms are almost always decimal, so just convert everything to float
-            return Mathf.Log(value.AsSingle, newBase.AsSingle);
+            return (float)Math.Log(value.AsSingle, newBase.AsSingle);
         }
         
         // Trigonometric functions are almost always decimal, so just convert everything to float
-        public static Variant Sin(Variant value) => Mathf.Sin(value.AsSingle);
-        public static Variant Cos(Variant value) => Mathf.Cos(value.AsSingle);
-        public static Variant Tan(Variant value) => Mathf.Tan(value.AsSingle);
-        public static Variant Atan(Variant value) => Mathf.Atan(value.AsSingle);
-        public static Variant Atan2(Variant x, Variant y) => Mathf.Atan2(x.AsSingle, y.AsSingle);
+        public static Variant Sin(Variant value) => (float)Math.Sin(value.AsSingle);
+        public static Variant Cos(Variant value) => (float)Math.Cos(value.AsSingle);
+        public static Variant Tan(Variant value) => (float)Math.Tan(value.AsSingle);
+        public static Variant Atan(Variant value) => (float)Math.Atan(value.AsSingle);
+        public static Variant Atan2(Variant x, Variant y) => (float)Math.Atan2(x.AsSingle, y.AsSingle);
         public static Variant Abs(Variant value)
         {
             if (value._type == ValueType.TypeInt) return Math.Abs(value._intValue);
-            return Mathf.Abs(value._singleValue);
+            return Math.Abs(value._singleValue);
         }
         public static Variant Sign(Variant value)
         {
             if (value._type == ValueType.TypeInt) return Math.Sign(value._intValue);
-            return Mathf.Sign(value._singleValue);
+            return MathCompat.Sign(value._singleValue);
         }
 
         public override string ToString()
