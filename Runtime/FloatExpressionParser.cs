@@ -63,6 +63,11 @@ namespace CodeWriter.ExpressionParser
             return _random.Range((int) minInclusive, (int) maxExclusive);
         }
 
+        protected override float RandomOnce(float minInclusive, float maxInclusive, float fraction)
+        {
+            return minInclusive + (maxInclusive - minInclusive) * fraction;
+        }
+
         protected override float Log(float v, float newBase) => (float) Math.Log(v, newBase);
     }
 }

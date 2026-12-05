@@ -58,6 +58,12 @@ namespace CodeWriter.ExpressionParser
             return _random.Range(minInclusive.AsInt, maxExclusive.AsInt);
         }
 
+        protected override Variant RandomOnce(Variant minInclusive, Variant maxInclusive, float fraction)
+        {
+            var min = minInclusive.AsSingle;
+            return min + (maxInclusive.AsSingle - min) * fraction;
+        }
+
         protected override Variant Log(Variant v, Variant newBase) => Variant.Log(v, newBase);
     }
 }

@@ -112,7 +112,7 @@ namespace CodeWriter.ExpressionParser
             var function =
             (
                 from nameHead in Letter.Once().Text()
-                from nameTail in LetterOrDigit.Many().Text()
+                from nameTail in letterOrDigitOrUnderscore.Many().Text()
                 from lparen in Char('(')
                 // ReSharper disable once AccessToModifiedClosure
                 from expr in Ref(() => expression).DelimitedBy(Char(',').Token())
@@ -203,6 +203,8 @@ namespace CodeWriter.ExpressionParser
 
         protected abstract T Random(T minInclusive, T maxExclusive);
         protected abstract T RandomInt(T minInclusive, T maxExclusive);
+        // RANDOM_ONCE inside a RandomOnceScope. The fraction is in [0, 1].
+        protected abstract T RandomOnce(T minInclusive, T maxInclusive, float fraction);
 
         protected virtual T Log(T v, T newBase) => Div(Log10(v), Log10(newBase));
 
@@ -271,6 +273,9 @@ namespace CodeWriter.ExpressionParser
                 
                 case "RANDOM_INT":
                     return MakeFunction2(RandomInt);
+
+                case "RANDOM_ONCE":
+                    return MakeRandomOnce();
 
                 case "MIN":
                     return MakeFunctionFold(Min);
@@ -353,6 +358,25 @@ namespace CodeWriter.ExpressionParser
                 }
 
                 return MakeBinary(func, parameterBuilders[0], parameterBuilders[1]);
+            }
+
+            // Each compiled call gets its own site, so two calls in one scope give independent values.
+            ExprBuilder MakeRandomOnce()
+            {
+                if (parameterBuilders.Count != 2)
+                {
+                    throw new FunctionNotDefinedException(name, "Wrong parameters count");
+                }
+
+                return context =>
+                {
+                    var site = RandomOnceScope.NextSite();
+                    var min = parameterBuilders[0].Invoke(context);
+                    var max = parameterBuilders[1].Invoke(context);
+                    return () => RandomOnceScope.TryGetFraction(site, out var fraction)
+                        ? RandomOnce(min.Invoke(), max.Invoke(), fraction)
+                        : Random(min.Invoke(), max.Invoke());
+                };
             }
 
             ExprBuilder MakeFunctionFold(Func<T, T, T> func)

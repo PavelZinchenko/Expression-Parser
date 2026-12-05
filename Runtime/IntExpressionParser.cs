@@ -61,6 +61,16 @@ namespace CodeWriter.ExpressionParser
 
         protected override int RandomInt(int minInclusive, int maxExclusive) => Random(minInclusive, maxExclusive);
 
+        // Same range as RANDOM here: the upper end is excluded.
+        protected override int RandomOnce(int minInclusive, int maxExclusive, float fraction)
+        {
+            var span = (long)maxExclusive - minInclusive;
+            if (span == 0) return minInclusive;
+            var step = (long)Math.Floor(span * (double)fraction);
+            if (step == span) step -= Math.Sign(span);
+            return (int)(minInclusive + step);
+        }
+
         protected override int Log(int v, int newBase) => throw new NotImplementedException();
     }
 }
