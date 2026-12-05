@@ -52,7 +52,8 @@ namespace CodeWriter.ExpressionParser
                 throw new ExpressionParseException(input, parseException);
             }
 
-            return builder.Invoke(context);
+            using (RandomOnceScope.BeginCompile())
+                return builder.Invoke(context);
         }
 
         private static Parser<BinaryFunc> Operator(string op, BinaryFunc fun)
@@ -360,7 +361,7 @@ namespace CodeWriter.ExpressionParser
                 return MakeBinary(func, parameterBuilders[0], parameterBuilders[1]);
             }
 
-            // Each compiled call gets its own site, so two calls in one scope give independent values.
+            // Each call of a compiled formula gets its own site, so two calls in one scope give independent values.
             ExprBuilder MakeRandomOnce()
             {
                 if (parameterBuilders.Count != 2)

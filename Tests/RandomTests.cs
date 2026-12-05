@@ -90,15 +90,51 @@ namespace CodeWriter.ExpressionParser.Tests
         [Test]
         public void RandomOnce_CallsAreIndependent()
         {
-            var parser = new VariantExpressionParser();
-            var expr = parser.Compile("RANDOM_ONCE(0, 1) - RANDOM_ONCE(0, 1)", null, false);
-            var other = parser.Compile("RANDOM_ONCE(0, 1)", null, false);
-            var same = parser.Compile("RANDOM_ONCE(0, 1)", null, false);
+            var expr = new VariantExpressionParser().Compile("RANDOM_ONCE(0, 1) - RANDOM_ONCE(0, 1)", null, false);
             using (RandomOnceScope.Begin(7))
-            {
                 Assert.AreNotEqual(0f, expr.Invoke().AsSingle);
-                Assert.AreNotEqual(other.Invoke().AsSingle, same.Invoke().AsSingle);
+        }
+
+        // Two devices compile formulas in different orders: the same text must give the same values.
+        [Test]
+        public void RandomOnce_DoesNotDependOnCompileOrder()
+        {
+            var parser = new VariantExpressionParser();
+            var first = parser.Compile("RANDOM_ONCE(0, 1)", null, false);
+            parser.Compile("RANDOM_ONCE(0, 1) + RANDOM_ONCE(0, 1)", null, false);
+            var second = new VariantExpressionParser().Compile("RANDOM_ONCE(0, 1)", null, false);
+            using (RandomOnceScope.Begin(7))
+                Assert.AreEqual(first.Invoke().AsSingle, second.Invoke().AsSingle);
+        }
+
+        // Formulas that share a seed (a bullet's X and Y) take their own formula number.
+        [Test]
+        public void RandomOnce_FormulaNumberSeparatesFormulas()
+        {
+            var expr = new VariantExpressionParser().Compile("RANDOM_ONCE(0, 1)", null, false);
+            float x, y, again;
+            using (RandomOnceScope.Begin(7, 0)) x = expr.Invoke().AsSingle;
+            using (RandomOnceScope.Begin(7, 1)) y = expr.Invoke().AsSingle;
+            using (RandomOnceScope.Begin(7, 0)) again = expr.Invoke().AsSingle;
+            Assert.AreNotEqual(x, y);
+            Assert.AreEqual(x, again);
+        }
+
+        [Test]
+        public void RandomSourceScope_ReplacesTheParserSource()
+        {
+            var parser = new VariantExpressionParser(new FixedRandomSource(0f));
+            var random = parser.Compile("RANDOM(10, 20)", null, false);
+            var once = parser.Compile("RANDOM_ONCE(10, 20)", null, false);
+            using (RandomSourceScope.Begin(new FixedRandomSource(1f)))
+            {
+                Assert.AreEqual(20f, random.Invoke().AsSingle);
+                Assert.AreEqual(20f, once.Invoke().AsSingle);
+                using (RandomSourceScope.Begin(new FixedRandomSource(0.5f)))
+                    Assert.AreEqual(15f, random.Invoke().AsSingle);
+                Assert.AreEqual(20f, random.Invoke().AsSingle);
             }
+            Assert.AreEqual(10f, random.Invoke().AsSingle);
         }
 
         // A changing IF branch must not shift the value of a later call.

@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 
 namespace CodeWriter.ExpressionParser
 {
@@ -10,7 +9,8 @@ namespace CodeWriter.ExpressionParser
         [ThreadStatic] private static bool _active;
         [ThreadStatic] private static uint _seed;
 
-        private static int _lastSite;
+        // The last call site of the formula that is being compiled on this thread.
+        [ThreadStatic] private static int _lastSite;
 
         public static Scope Begin(uint seed)
         {
@@ -20,7 +20,20 @@ namespace CodeWriter.ExpressionParser
             return scope;
         }
 
-        internal static int NextSite() => Interlocked.Increment(ref _lastSite);
+        // A scope for one of several formulas that share a seed: each formula number gives other values, so two
+        // formulas with the same text are independent.
+        public static Scope Begin(uint seed, int formula) => Begin(Hash(seed ^ Hash((uint)formula + 0x9e3779b9u)));
+
+        // Sites count from 1 in each compiled formula, so the same text gets the same sites in any process and in any
+        // compile order. Nested compiles keep their own count.
+        internal static CompileScope BeginCompile()
+        {
+            var scope = new CompileScope(_lastSite);
+            _lastSite = 0;
+            return scope;
+        }
+
+        internal static int NextSite() => ++_lastSite;
 
         internal static bool TryGetFraction(int site, out float fraction)
         {
@@ -63,6 +76,15 @@ namespace CodeWriter.ExpressionParser
                 _active = _wasActive;
                 _seed = _previousSeed;
             }
+        }
+
+        internal readonly struct CompileScope : IDisposable
+        {
+            private readonly int _previousSite;
+
+            internal CompileScope(int previousSite) => _previousSite = previousSite;
+
+            public void Dispose() => _lastSite = _previousSite;
         }
     }
 }

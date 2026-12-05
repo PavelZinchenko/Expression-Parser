@@ -56,7 +56,7 @@ namespace CodeWriter.ExpressionParser
 
         protected override int Random(int minInclusive, int maxExclusive)
         {
-            return _random.Range(minInclusive, maxExclusive);
+            return RandomSourceScope.Select(_random).Range(minInclusive, maxExclusive);
         }
 
         protected override int RandomInt(int minInclusive, int maxExclusive) => Random(minInclusive, maxExclusive);

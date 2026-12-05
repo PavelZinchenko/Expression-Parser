@@ -50,12 +50,12 @@ namespace CodeWriter.ExpressionParser
 
         protected override Variant Random(Variant minInclusive, Variant maxExclusive)
         {
-            return _random.Range(minInclusive.AsSingle, maxExclusive.AsSingle);
+            return RandomSourceScope.Select(_random).Range(minInclusive.AsSingle, maxExclusive.AsSingle);
         }
 
         protected override Variant RandomInt(Variant minInclusive, Variant maxExclusive)
         {
-            return _random.Range(minInclusive.AsInt, maxExclusive.AsInt);
+            return RandomSourceScope.Select(_random).Range(minInclusive.AsInt, maxExclusive.AsInt);
         }
 
         protected override Variant RandomOnce(Variant minInclusive, Variant maxInclusive, float fraction)

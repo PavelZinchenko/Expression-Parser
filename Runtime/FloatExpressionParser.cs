@@ -55,12 +55,12 @@ namespace CodeWriter.ExpressionParser
 
         protected override float Random(float minInclusive, float maxExclusive)
         {
-            return _random.Range(minInclusive, maxExclusive);
+            return RandomSourceScope.Select(_random).Range(minInclusive, maxExclusive);
         }
 
         protected override float RandomInt(float minInclusive, float maxExclusive)
         {
-            return _random.Range((int) minInclusive, (int) maxExclusive);
+            return RandomSourceScope.Select(_random).Range((int) minInclusive, (int) maxExclusive);
         }
 
         protected override float RandomOnce(float minInclusive, float maxInclusive, float fraction)
